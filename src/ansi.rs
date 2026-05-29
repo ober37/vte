@@ -729,6 +729,9 @@ pub trait Handler {
 
     // Set SCP control.
     fn set_scp(&mut self, _char_path: ScpCharPath, _update_mode: ScpUpdateMode) {}
+
+    /// Desktop notification request (OSC 9).
+    fn terminal_notification(&mut self, _message: String) {}
 }
 
 bitflags! {
@@ -1519,6 +1522,16 @@ where
 
             // Reset text cursor color.
             b"112" => self.handler.reset_color(NamedColor::Cursor as usize),
+
+            // Desktop notification (OSC 9 ; message ST).
+            b"9" => {
+                let message = params
+                    .get(1)
+                    .and_then(|b| str::from_utf8(b).ok())
+                    .unwrap_or("")
+                    .to_owned();
+                self.handler.terminal_notification(message);
+            },
 
             _ => unhandled(params),
         }
